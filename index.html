@@ -64,14 +64,14 @@
     position: relative; padding: 0 14px;
   }
   .legend li > * { position: relative; }
-  .legend li.win { color: var(--fg); border-bottom-color: transparent; }
+  .legend li.win, .legend li.win.latest { color: var(--fg); border-bottom-color: transparent; }
   .legend li.win::before {
     content: ""; position: absolute; inset: 0; background: var(--c);
     transform-origin: left center;
   }
   .legend li.win.pop::before { animation: fill .7s cubic-bezier(.65, 0, .35, 1) both; animation-delay: .25s; }
   .legend li.win .dot { display: none; }
-  .legend li.win .tag { color: var(--fg); opacity: .7; }
+  .legend li.win .tag { color: var(--tag); }
   @keyframes fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
   .legend li.pop .name, .legend li.pop .votes, .legend li.pop .dot { animation: fade .45s ease-out both; animation-delay: var(--delay, 0ms); }
   .legend li.latest { color: var(--ink); font-weight: 700; }
@@ -129,8 +129,20 @@ const COLORS = {
   "kevybearz":      "#1f5135", // evergreen
   "#billy":         "#1b2a5c", // navy blue
 };
-// light fills that need dark text on top of them
-const LIGHT = new Set(["gryffin", "leon-a lewis", "no way-ne"]);
+// text colors on a winner's filled row: [name/votes, "winner" tag]
+const WIN_TEXT = {
+  '"joeeey"':       ["#ffffff", "#3a3a3a"],
+  "iany$n":         ["#f3e8ff", "#c4c4c4"],
+  "gryffin":        ["#2a2200", "#5e5e5e"],
+  "mojoesu":        ["#ffffff", "#ececec"],
+  "jchrist":        ["#ffe4ea", "#b8b8b8"],
+  "merlin the wiz": ["#0b2a3d", "#3e3e3e"],
+  "hendrick's":     ["#2b1400", "#4a4a4a"],
+  "leon-a lewis":   ["#1e2a00", "#555555"],
+  "no way-ne":      ["#2a1a0a", "#4a4a4a"],
+  "kevybearz":      ["#e3f6ea", "#a8a8a8"],
+  "#billy":         ["#dce7ff", "#a3a3a3"],
+};
 const colorOf = n => COLORS[n] || "#999";
 
 // Each question: people sorted lowest → highest (ties alphabetical), zero-vote people omitted.
@@ -207,7 +219,8 @@ function drawLegend(q, k, prev, animate) {
     const pop = latest && animate;
     const win = k === n && p.votes === top;
     const tag = win ? `<span class="tag">winner</span>` : "";
-    const winStyle = win ? `--c:${colorOf(p.name)};--fg:${LIGHT.has(p.name) ? "#161616" : "#fff"};` : "";
+    const [fg, tagc] = WIN_TEXT[p.name] || ["#fff", "#ccc"];
+    const winStyle = win ? `--c:${colorOf(p.name)};--fg:${fg};--tag:${tagc};` : "";
     return `<li class="filled${latest ? " latest" : ""}${pop ? " pop" : ""}${win ? " win" : ""}" style="--delay:${win && pop ? 650 : delay}ms;${winStyle}">
       <span class="dot" style="background:${colorOf(p.name)}"></span>
       <span class="name">${escapeHtml(p.name)}${tag}</span>
