@@ -6,63 +6,77 @@
 <title>Dranksgiving Superlatives</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
   :root {
-    --bg: #f6efe3;
-    --ink: #2a1d14;
-    --muted: #8a7a6a;
-    --line: #e2d6c3;
-    --accent: #b5541c;
+    --bg: #f7f5f1;
+    --ink: #161616;
+    --muted: #9a958d;
+    --line: #dedad3;
   }
   * { box-sizing: border-box; }
   html, body { margin: 0; height: 100%; }
   body {
     background: var(--bg);
     color: var(--ink);
-    font-family: "Bricolage Grotesque", system-ui, sans-serif;
+    font-family: "Inter", system-ui, -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
     overflow: hidden;
     user-select: none;
     cursor: pointer;
   }
   .slide {
     position: absolute; inset: 0;
-    display: flex; flex-direction: column;
-    padding: clamp(16px, 4vw, 56px);
+    padding: clamp(16px, 4vw, 64px);
   }
   .hidden { display: none !important; }
 
   /* title + end slides */
-  .center { align-items: center; justify-content: center; text-align: center; }
-  .center h1 { font-size: clamp(48px, 10vw, 150px); font-weight: 800; line-height: .9; margin: 0; letter-spacing: -0.03em; }
-  .center p { font-size: clamp(16px, 2vw, 24px); color: var(--muted); margin-top: 24px; }
-  .swatches { display: flex; gap: 8px; margin-top: 32px; flex-wrap: wrap; justify-content: center; }
-  .swatches span { width: 22px; height: 22px; border-radius: 50%; }
+  .center { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+  .center h1 { font-size: clamp(40px, 7vw, 104px); font-weight: 300; line-height: 1; margin: 0; letter-spacing: -0.04em; }
+  .swatches { display: flex; gap: 10px; margin-top: 40px; flex-wrap: wrap; justify-content: center; }
+  .swatches span { width: 14px; height: 14px; border-radius: 50%; }
 
-  /* question slides */
-  .qhead { display: flex; align-items: baseline; gap: 16px; }
-  .qnum { font-size: clamp(14px, 1.4vw, 18px); color: var(--accent); font-weight: 600; letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; }
-  .question { font-size: clamp(26px, 4.2vw, 60px); font-weight: 800; line-height: 1.02; margin: 8px 0 0; letter-spacing: -0.02em; max-width: 22ch; }
-  .stage { flex: 1; display: flex; align-items: center; justify-content: center; gap: clamp(16px, 5vw, 80px); min-height: 0; }
-  .pie { height: min(62vh, 52vw); width: min(62vh, 52vw); flex-shrink: 0; overflow: visible; }
-  .pie .track { fill: none; stroke: var(--line); stroke-width: 2; stroke-dasharray: 4 6; }
-  .pie .slice { stroke: var(--bg); stroke-width: 1.5; stroke-linejoin: round; }
-  .pie .count { font-size: 15px; font-weight: 800; text-anchor: middle; dominant-baseline: central; transition: opacity .3s; }
-  .legend { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column-reverse; gap: 10px; min-width: min(320px, 40vw); }
-  .legend li { display: flex; align-items: center; gap: 14px; font-size: clamp(16px, 2vw, 26px); font-weight: 600; animation: pop .45s ease-out; color: var(--muted); }
-  .legend li.latest { color: var(--ink); font-size: clamp(22px, 3vw, 40px); font-weight: 800; }
-  .legend .dot { width: .9em; height: .9em; border-radius: 50%; flex-shrink: 0; }
-  .legend .votes { margin-left: auto; font-variant-numeric: tabular-nums; padding-left: 16px; }
-  .legend .crown { color: var(--accent); font-size: .6em; letter-spacing: .1em; text-transform: uppercase; }
-  @keyframes pop { from { opacity: 0; transform: translateX(-12px); } to { opacity: 1; transform: none; } }
+  /* question slides: fixed header height + fixed-size stage so the pie never moves */
+  #qslide { display: grid; grid-template-rows: auto 1fr; }
+  .qhead { height: clamp(120px, 20vh, 200px); display: flex; flex-direction: column; justify-content: flex-end; }
+  .qnum { font-size: 12px; color: var(--muted); font-weight: 500; letter-spacing: .14em; text-transform: uppercase; }
+  .question { font-size: clamp(22px, 3.2vw, 44px); font-weight: 400; line-height: 1.15; margin: 12px 0 0; letter-spacing: -0.025em; max-width: 30ch; }
+  .stage {
+    display: grid;
+    grid-template-columns: var(--pie) var(--legend);
+    gap: clamp(24px, 6vw, 96px);
+    align-items: center; justify-content: center;
+    min-height: 0;
+    --pie: min(58vh, 46vw);
+    --legend: min(340px, 34vw);
+  }
+  .pie { width: var(--pie); height: var(--pie); overflow: visible; }
+  .pie .track { fill: none; stroke: var(--line); stroke-width: 1; }
+  .pie .slice { stroke: var(--bg); stroke-width: 1; stroke-linejoin: round; }
 
-  .footer { position: fixed; bottom: 12px; left: 0; right: 0; text-align: center; font-size: 13px; color: var(--muted); pointer-events: none; }
-  .progress { position: fixed; top: 0; left: 0; height: 4px; background: var(--accent); transition: width .3s; }
+  .legend { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column-reverse; }
+  .legend li {
+    height: 44px; display: flex; align-items: center; gap: 14px;
+    font-size: clamp(15px, 1.6vw, 20px); font-weight: 400; color: var(--muted);
+    border-bottom: 1px solid var(--line);
+    transition: color .3s;
+  }
+  .legend li.filled .name, .legend li.filled .votes, .legend li.filled .dot { animation: fade .5s ease-out; }
+  .legend li.latest { color: var(--ink); font-weight: 500; }
+  .legend .dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+  .legend li.blank .dot { background: transparent; box-shadow: inset 0 0 0 1px var(--line); }
+  .legend .name { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .legend .votes { font-variant-numeric: tabular-nums; }
+  .legend .tag { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); font-weight: 500; margin-left: 10px; }
+  @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+
+  .progress { position: fixed; top: 0; left: 0; height: 2px; background: var(--ink); transition: width .3s; }
 
   @media (max-width: 720px) {
-    .stage { flex-direction: column; justify-content: flex-start; padding-top: 16px; }
-    .pie { width: min(80vw, 42vh); height: min(80vw, 42vh); }
-    .legend { min-width: 0; width: 100%; }
+    .stage { grid-template-columns: 1fr; justify-items: center; align-content: start; gap: 24px; --pie: min(78vw, 40vh); --legend: 100%; }
+    .legend { width: 100%; }
+    .legend li { height: 34px; }
   }
 </style>
 </head>
@@ -70,126 +84,119 @@
 <div class="progress" id="progress"></div>
 
 <section class="slide center" id="title">
-  <h1>dranks&shy;giving<br>superlatives</h1>
-  <p>11 ballots · 23 questions · click or press → to begin</p>
+  <h1>dranksgiving<br>superlatives</h1>
   <div class="swatches" id="swatches"></div>
 </section>
 
 <section class="slide hidden" id="qslide">
-  <div class="qhead"><span class="qnum" id="qnum"></span></div>
-  <h2 class="question" id="question"></h2>
+  <div class="qhead">
+    <span class="qnum" id="qnum"></span>
+    <h2 class="question" id="question"></h2>
+  </div>
   <div class="stage">
-    <svg class="pie" id="pie" viewBox="-110 -110 220 220" aria-label="vote pie chart"></svg>
+    <svg class="pie" id="pie" viewBox="-101 -101 202 202" aria-label="vote pie chart"></svg>
     <ul class="legend" id="legend"></ul>
   </div>
 </section>
 
 <section class="slide center hidden" id="end">
   <h1>happy<br>dranksgiving</h1>
-  <p>← to go back</p>
 </section>
-
-<div class="footer">← → or click · space</div>
 
 <script src="data.js"></script>
 <script>
-// name -> [fill, label text color]
 const COLORS = {
-  '"joeeey"':       ["#8c8c8c", "#fff"],   // grey
-  "iany$n":         ["#7b3fa0", "#fff"],   // purple
-  "gryffin":        ["#f2c81d", "#2a1d14"],// yellow
-  "mojoesu":        ["#d9302c", "#fff"],   // red
-  "jchrist":        ["#7a1424", "#fff"],   // maroon
-  "merlin the wiz": ["#4aa8d8", "#fff"],   // (no color given) sky blue
-  "hendrick's":     ["#ee7a1a", "#fff"],   // orange
-  "leon-a lewis":   ["#a6d930", "#2a1d14"],// lime
-  "no way-ne":      ["#c19a6b", "#2a1d14"],// light brown
-  "kevybearz":      ["#1f5135", "#fff"],   // evergreen
-  "#billy":         ["#1b2a5c", "#fff"],   // navy blue
+  '"joeeey"':       "#8c8c8c", // grey
+  "iany$n":         "#7b3fa0", // purple
+  "gryffin":        "#f2c81d", // yellow
+  "mojoesu":        "#d9302c", // red
+  "jchrist":        "#7a1424", // maroon
+  "merlin the wiz": "#4aa8d8", // (no color given) sky blue
+  "hendrick's":     "#ee7a1a", // orange
+  "leon-a lewis":   "#a6d930", // lime
+  "no way-ne":      "#c19a6b", // light brown
+  "kevybearz":      "#1f5135", // evergreen
+  "#billy":         "#1b2a5c", // navy blue
 };
-const colorOf = n => (COLORS[n] || ["#999", "#fff"]);
+const colorOf = n => COLORS[n] || "#999";
 
-// Each question: people sorted lowest → highest (ties broken alphabetically), zero-vote people omitted.
+// Each question: people sorted lowest → highest (ties alphabetical), zero-vote people omitted.
+// "groups" = cumulative reveal counts; tied people are revealed together in one step.
 const QUESTIONS = window.DATA.map(q => {
   const people = Object.entries(q.votes)
     .filter(([, v]) => v > 0)
     .sort((a, b) => a[1] - b[1] || a[0].localeCompare(b[0]))
     .map(([name, votes]) => ({ name, votes }));
-  return { question: q.question, people, total: people.reduce((s, p) => s + p.votes, 0) };
+  const groups = [];
+  people.forEach((p, i) => { if (i === people.length - 1 || people[i + 1].votes !== p.votes) groups.push(i + 1); });
+  return { question: q.question, people, groups, total: people.reduce((s, p) => s + p.votes, 0) };
 });
 
-// Flat list of steps: title, then for each question [0..n revealed], then end.
+// Flat step list: title, then for each question (empty, then each reveal group), then end.
 const STEPS = [{ kind: "title" }];
 QUESTIONS.forEach((q, qi) => {
-  for (let k = 0; k <= q.people.length; k++) STEPS.push({ kind: "q", qi, k });
+  STEPS.push({ kind: "q", qi, k: 0, prev: 0 });
+  q.groups.forEach((k, gi) => STEPS.push({ kind: "q", qi, k, prev: gi ? q.groups[gi - 1] : 0 }));
 });
 STEPS.push({ kind: "end" });
 
 const $ = id => document.getElementById(id);
 const pie = $("pie"), legend = $("legend");
 const SVGNS = "http://www.w3.org/2000/svg";
-const R = 100;
+const R = 100, TAU = Math.PI * 2;
 let step = 0, anim = null;
 
-$("swatches").innerHTML = Object.entries(COLORS)
-  .map(([n, [c]]) => `<span title="${n.replace(/"/g, "&quot;")}" style="background:${c}"></span>`).join("");
+$("swatches").innerHTML = Object.values(COLORS).map(c => `<span style="background:${c}"></span>`).join("");
 
 // angle in radians, clockwise from 12 o'clock
-const pt = (a, r = R) => [r * Math.sin(a), -r * Math.cos(a)];
+const pt = a => [R * Math.sin(a), -R * Math.cos(a)];
 function arcPath(a0, a1) {
   const sweep = a1 - a0;
-  if (sweep <= 0) return "";
-  if (sweep >= Math.PI * 2 - 1e-6) {
-    // full circle: two half arcs
-    return `M0 ${-R} A${R} ${R} 0 1 1 0 ${R} A${R} ${R} 0 1 1 0 ${-R} Z`;
-  }
+  if (sweep <= 1e-9) return "";
+  if (sweep >= TAU - 1e-6) return `M0 ${-R} A${R} ${R} 0 1 1 0 ${R} A${R} ${R} 0 1 1 0 ${-R} Z`;
   const [x0, y0] = pt(a0), [x1, y1] = pt(a1);
   return `M0 0 L${x0} ${y0} A${R} ${R} 0 ${sweep > Math.PI ? 1 : 0} 1 ${x1} ${y1} Z`;
 }
 
-function drawPie(q, k, progress) {
-  // progress: 0..1 for the k-th (latest) slice; earlier slices are full
+// Slices [0, prev) are full; slices [prev, k) sweep together as one arc, cut off at `progress`.
+function drawPie(q, k, prev, progress) {
   pie.innerHTML = `<circle class="track" r="${R}"></circle>`;
-  let a = 0;
+  let a = 0, groupStart = 0;
+  for (let i = 0; i < prev; i++) groupStart += q.people[i].votes / q.total * TAU;
+  let groupEnd = groupStart;
+  for (let i = prev; i < k; i++) groupEnd += q.people[i].votes / q.total * TAU;
+  const cutoff = groupStart + (groupEnd - groupStart) * progress;
   for (let i = 0; i < k; i++) {
     const p = q.people[i];
-    const full = (p.votes / q.total) * Math.PI * 2;
-    const frac = i === k - 1 ? progress : 1;
-    const end = a + full * frac;
-    const [fill, textColor] = colorOf(p.name);
-    const path = document.createElementNS(SVGNS, "path");
-    path.setAttribute("class", "slice");
-    path.setAttribute("d", arcPath(a, end));
-    path.setAttribute("fill", fill);
-    pie.appendChild(path);
-    if (frac === 1) {
-      const mid = a + full / 2;
-      const [tx, ty] = full >= Math.PI * 2 - 1e-6 ? [0, 0] : pt(mid, R * 0.68);
-      const t = document.createElementNS(SVGNS, "text");
-      t.setAttribute("class", "count");
-      t.setAttribute("x", tx); t.setAttribute("y", ty);
-      t.setAttribute("fill", textColor);
-      t.textContent = p.votes;
-      pie.appendChild(t);
+    const full = p.votes / q.total * TAU;
+    const end = Math.min(a + full, cutoff);
+    if (end > a) {
+      const path = document.createElementNS(SVGNS, "path");
+      path.setAttribute("class", "slice");
+      path.setAttribute("d", arcPath(a, end));
+      path.setAttribute("fill", colorOf(p.name));
+      pie.appendChild(path);
     }
     a += full;
   }
 }
 
-function drawLegend(q, k) {
-  const top = q.people.length ? q.people[q.people.length - 1].votes : 0;
-  const winners = q.people.filter(p => p.votes === top).length;
-  legend.innerHTML = q.people.slice(0, k).map((p, i) => {
-    const isLatest = i === k - 1;
-    const done = k === q.people.length;
-    const crown = done && p.votes === top ? `<span class="crown">${winners > 1 ? "tie" : "winner"}</span>` : "";
-    return `<li class="${isLatest ? "latest" : ""}">
-      <span class="dot" style="background:${colorOf(p.name)[0]}"></span>
-      <span>${escapeHtml(p.name)} ${crown}</span>
+const escapeHtml = s => s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+function drawLegend(q, k, prev) {
+  const n = q.people.length;
+  const top = n ? q.people[n - 1].votes : 0;
+  const tied = q.people.filter(p => p.votes === top).length > 1;
+  legend.innerHTML = q.people.map((p, i) => {
+    if (i >= k) return `<li class="blank"><span class="dot"></span><span class="name"></span><span class="votes"></span></li>`;
+    const latest = i >= prev;
+    const tag = k === n && p.votes === top ? `<span class="tag">${tied ? "tie" : "winner"}</span>` : "";
+    return `<li class="filled${latest ? " latest" : ""}">
+      <span class="dot" style="background:${colorOf(p.name)}"></span>
+      <span class="name">${escapeHtml(p.name)}${tag}</span>
       <span class="votes">${p.votes}</span></li>`;
   }).join("");
 }
-const escapeHtml = s => s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
 function render(animate) {
   if (anim) { cancelAnimationFrame(anim); anim = null; }
@@ -201,16 +208,16 @@ function render(animate) {
   if (s.kind !== "q") return;
 
   const q = QUESTIONS[s.qi];
-  $("qnum").textContent = `question ${s.qi + 1} of ${QUESTIONS.length}`;
+  $("qnum").textContent = `${s.qi + 1} / ${QUESTIONS.length}`;
   $("question").textContent = q.question;
-  drawLegend(q, s.k);
+  drawLegend(q, s.k, s.prev);
 
-  if (!animate || s.k === 0) { drawPie(q, s.k, 1); return; }
+  if (!animate || s.k === 0) { drawPie(q, s.k, s.prev, 1); return; }
   const DURATION = 900, t0 = performance.now();
   const ease = t => 1 - Math.pow(1 - t, 3);
   const tick = now => {
     const t = Math.min(1, (now - t0) / DURATION);
-    drawPie(q, s.k, ease(t));
+    drawPie(q, s.k, s.prev, ease(t));
     anim = t < 1 ? requestAnimationFrame(tick) : null;
   };
   anim = requestAnimationFrame(tick);
