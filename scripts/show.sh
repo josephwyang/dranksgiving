@@ -10,10 +10,14 @@ on run argv
   set slide to item 2 of argv
   tell application "Google Chrome"
     repeat with w in windows
-      set i to 0
-      repeat with t in tabs of w
-        set i to i + 1
-        if (URL of t) starts with base then
+      set n to count of tabs of w
+      repeat with i from 1 to n
+        set t to tab i of w
+        set u to ""
+        try
+          set u to URL of t
+        end try
+        if u starts with base then
           if slide is not "" then
             set URL of t to base & "#" & slide
           end if
