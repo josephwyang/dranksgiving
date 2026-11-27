@@ -95,7 +95,7 @@
   .card.pop .seg.s-last { animation-duration: .55s; animation-timing-function: cubic-bezier(.2, .4, .5, 1); }
   /* two-person card: each name sits in its own color half with the same left inset; arrow centered on the seam */
   .card .cname.split { display: grid; grid-template-columns: calc(50% + var(--pad)) 1fr; position: relative; }
-  .card .cname.split .mid-arrow { position: absolute; left: calc(50% + var(--pad)); top: 50%; transform: translate(-50%, -50%); }
+  .card .cname.split .mid-arrow { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); }
   .card.pop .cname, .card.pop .cdetail { animation: fade .45s ease-out both; animation-delay: var(--td, .45s); }
   .card .clabel { font-size: 15px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
   .card.filled .clabel { color: #fff; }
