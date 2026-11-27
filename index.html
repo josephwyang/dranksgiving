@@ -84,11 +84,12 @@
     color: var(--ink);
   }
   .card > * { position: relative; }
-  .card::before { content: ""; position: absolute; inset: -1px; background: var(--c); transform: scaleX(0); transform-origin: left center; }
+  /* one fill segment per person; with several people each sweeps in after the previous finishes */
+  .card > .segs { position: absolute; inset: -1px; }
+  .card .seg { position: absolute; top: 0; bottom: 0; left: var(--l); width: var(--w); background: var(--c); transform-origin: left center; }
   .card.filled { color: #fff; border-color: transparent; }
-  .card.filled::before { transform: scaleX(1); }
-  .card.pop::before { animation: fill .7s cubic-bezier(.65, 0, .35, 1) both; }
-  .card.pop .cname, .card.pop .cdetail { animation: fade .45s ease-out both; animation-delay: .45s; }
+  .card.pop .seg { animation: fill .7s cubic-bezier(.65, 0, .35, 1) both; animation-delay: var(--sd); }
+  .card.pop .cname, .card.pop .cdetail { animation: fade .45s ease-out both; animation-delay: var(--td, .45s); }
   .card .clabel { font-size: 15px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
   .card.filled .clabel { color: #fff; }
   /* label shifts grey → white quickly as the fill starts sweeping in (card is re-rendered, so use a keyframe, not a transition) */
@@ -194,6 +195,8 @@ const extreme = (names, f, dir) => {
 };
 // who filled in the ballot behind window.ADMIRER (responses are anonymous, so this is set by hand; row 1 = first ballot)
 const BALLOT_VOTERS = { 3: "gryffin" };
+// shorter names for the secret admirer card title so it fits on one line
+const SHORT = { kevybearz: "kevy" };
 const ADMIRER_VOTER = window.ADMIRER && BALLOT_VOTERS[window.ADMIRER.ballot];
 const mostVotes = extreme(ALL, n => totals[n], "max");
 const fewest = extreme(ALL, n => totals[n], "min");
@@ -228,6 +231,7 @@ const CARDS = [
   { label: "biggest villain", names: villain.names, detail: `${plural(villain.value, "vote")} on the shady ones`,
     qs: SHADY.map(([, n]) => n) },
   ADMIRER_VOTER && { label: "secret admirer", names: [ADMIRER_VOTER, window.ADMIRER.name], sep: " → ",
+    shown: [ADMIRER_VOTER, SHORT[window.ADMIRER.name] || window.ADMIRER.name],
     detail: `put ${window.ADMIRER.name} for ${window.ADMIRER.count} of ${window.ADMIRER.of} questions` },
 ].filter(Boolean);
 
@@ -236,12 +240,13 @@ for (let k = 0; k <= CARDS.length; k++) STEPS.push({ kind: "recap", k });
 function drawCards(k, animate) {
   $("cards").innerHTML = CARDS.map((c, i) => {
     const filled = i < k, pop = filled && animate && i === k - 1;
-    const cols = c.names.map(colorOf);
-    const bg = cols.length === 1 ? cols[0]
-      : `linear-gradient(90deg, ${cols.map((col, j) => `${col} ${j / cols.length * 100}% ${(j + 1) / cols.length * 100}%`).join(", ")})`;
-    return `<div class="card${filled ? " filled" : ""}${pop ? " pop" : ""}" style="--c:${bg}">
+    const n = c.names.length;
+    const segs = filled ? `<span class="segs">${c.names.map((name, j) =>
+      `<span class="seg" style="--c:${colorOf(name)};--l:${j / n * 100}%;--w:${100 / n}%;--sd:${j * 0.7}s"></span>`).join("")}</span>` : "";
+    return `<div class="card${filled ? " filled" : ""}${pop ? " pop" : ""}" style="--td:${(n - 1) * 0.7 + 0.45}s">
+      ${segs}
       <span class="clabel">${c.label}</span>
-      ${filled ? `<span class="cname">${c.names.map(escapeHtml).join(escapeHtml(c.sep || " & "))}</span>
+      ${filled ? `<span class="cname">${(c.shown || c.names).map(escapeHtml).join(escapeHtml(c.sep || " & "))}</span>
       <span class="cdetail">${escapeHtml(c.detail)}${c.qs ? `<span class="cqs">${c.qs.map(escapeHtml).join(" · ")}</span>` : ""}</span>` : ""}
     </div>`;
   }).join("");
