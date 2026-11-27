@@ -39,9 +39,9 @@
 
   /* question slides: fixed header height + fixed-size stage so the pie never moves */
   #qslide { display: grid; grid-template-rows: auto 1fr; }
-  .qhead { height: clamp(120px, 20vh, 200px); padding-top: 20px; display: flex; flex-direction: column; justify-content: flex-start; }
-  .qnum { font-size: 15px; color: var(--muted); font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
-  .question { font-size: clamp(24px, 3.5vw, 48px); font-weight: 800; line-height: 1.1; margin: 5px 0 0; letter-spacing: calc(-0.025em + 1px); max-width: 30ch; }
+  .qhead { height: clamp(120px, 20vh, 200px); padding-top: 26px; display: flex; flex-direction: column; justify-content: flex-start; }
+  .qnum { font-size: 17px; color: var(--muted); font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
+  .question { font-size: clamp(26px, calc(3.5vw + 2px), 50px); font-weight: 800; line-height: 1.1; margin: 5px 0 0; letter-spacing: calc(-0.025em + 1px); max-width: 30ch; }
   .stage {
     display: grid;
     grid-template-columns: var(--pie) var(--legend);
@@ -61,7 +61,18 @@
     font-size: clamp(17px, calc(1.6vw + 2px), 22px); font-weight: 500; color: var(--muted);
     border-bottom: 1px solid var(--line);
     transition: color .3s;
+    position: relative; padding: 0 14px;
   }
+  .legend li > * { position: relative; }
+  .legend li.win { color: var(--fg); border-bottom-color: transparent; }
+  .legend li.win::before {
+    content: ""; position: absolute; inset: 0; background: var(--c);
+    transform-origin: left center;
+  }
+  .legend li.win.pop::before { animation: fill .7s cubic-bezier(.65, 0, .35, 1) both; animation-delay: .25s; }
+  .legend li.win .dot { display: none; }
+  .legend li.win .tag { color: var(--fg); opacity: .7; }
+  @keyframes fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
   .legend li.pop .name, .legend li.pop .votes, .legend li.pop .dot { animation: fade .45s ease-out both; animation-delay: var(--delay, 0ms); }
   .legend li.latest { color: var(--ink); font-weight: 700; }
   .legend .dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
@@ -118,6 +129,8 @@ const COLORS = {
   "kevybearz":      "#1f5135", // evergreen
   "#billy":         "#1b2a5c", // navy blue
 };
+// light fills that need dark text on top of them
+const LIGHT = new Set(["gryffin", "leon-a lewis", "no way-ne"]);
 const colorOf = n => COLORS[n] || "#999";
 
 // Each question: people sorted lowest → highest (ties alphabetical), zero-vote people omitted.
@@ -192,8 +205,10 @@ function drawLegend(q, k, prev, animate) {
     // lower tied groups pop in one at a time; the winner(s) appear together
     const delay = k === n ? 0 : (i - prev) * 350;
     const pop = latest && animate;
-    const tag = k === n && p.votes === top ? `<span class="tag">winner</span>` : "";
-    return `<li class="filled${latest ? " latest" : ""}${pop ? " pop" : ""}" style="--delay:${delay}ms">
+    const win = k === n && p.votes === top;
+    const tag = win ? `<span class="tag">winner</span>` : "";
+    const winStyle = win ? `--c:${colorOf(p.name)};--fg:${LIGHT.has(p.name) ? "#161616" : "#fff"};` : "";
+    return `<li class="filled${latest ? " latest" : ""}${pop ? " pop" : ""}${win ? " win" : ""}" style="--delay:${win && pop ? 250 : delay}ms;${winStyle}">
       <span class="dot" style="background:${colorOf(p.name)}"></span>
       <span class="name">${escapeHtml(p.name)}${tag}</span>
       <span class="votes">${p.votes}</span></li>`;
