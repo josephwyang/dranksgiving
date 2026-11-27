@@ -73,12 +73,13 @@
   .legend li.win .dot { display: none; }
   .legend li.win .tag { color: #fff; }
   /* recap */
+  .recap-title { margin: 34px 0 0; text-align: center; color: #000; font-size: clamp(36px, 5vw, 72px); font-weight: 800; letter-spacing: calc(-0.025em + 1px); }
   .cards {
     display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px;
-    width: min(1180px, 100%); margin: 0 auto; align-self: center;
+    width: min(1500px, 100%); margin: 0 auto; align-self: center; gap: 22px;
   }
   .card {
-    position: relative; min-height: 180px; padding: 22px 24px;
+    position: relative; min-height: min(300px, 30vh); padding: 30px 32px;
     border: 1px solid var(--line); display: flex; flex-direction: column; gap: 8px;
     color: var(--ink);
   }
@@ -88,10 +89,10 @@
   .card.filled::before { transform: scaleX(1); }
   .card.pop::before { animation: fill .7s cubic-bezier(.65, 0, .35, 1) both; }
   .card.pop .cname, .card.pop .cdetail { animation: fade .45s ease-out both; animation-delay: .45s; }
-  .card .clabel { font-size: 13px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+  .card .clabel { font-size: 15px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
   .card.filled .clabel { color: #fff; }
-  .card .cname { font-size: clamp(22px, 2.4vw, 32px); font-weight: 800; letter-spacing: -0.01em; line-height: 1.1; }
-  .card .cdetail { font-size: clamp(14px, 1.2vw, 17px); font-weight: 500; line-height: 1.35; margin-top: auto; }
+  .card .cname { font-size: clamp(28px, 3.2vw, 46px); font-weight: 800; letter-spacing: -0.01em; line-height: 1.1; }
+  .card .cdetail { font-size: clamp(16px, 1.5vw, 21px); font-weight: 500; line-height: 1.35; margin-top: auto; }
   @keyframes fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
   .legend li.pop .name, .legend li.pop .votes, .legend li.pop .dot { animation: fade .45s ease-out both; animation-delay: var(--delay, 0ms); }
   .legend li.latest { color: var(--ink); font-weight: 700; }
@@ -133,10 +134,7 @@
 </section>
 
 <section class="slide hidden" id="recap">
-  <div class="qhead">
-    <span class="qnum">the recap</span>
-    <h2 class="question">how it all shook out</h2>
-  </div>
+  <h2 class="recap-title">the recap</h2>
   <div class="cards" id="cards"></div>
 </section>
 
@@ -193,23 +191,30 @@ const extreme = (names, f, dir) => {
 };
 const pickQ = cmp => QUESTIONS.slice().sort(cmp)[0];
 const easiest = pickQ((a, b) => share(b) - share(a) || a.people.length - b.people.length);
-const split = pickQ((a, b) => share(a) - share(b) || b.people.length - a.people.length);
-const mostWins = extreme(ALL, n => wins[n], "max");
 const mostVotes = extreme(ALL, n => totals[n], "max");
 const fewest = extreme(ALL, n => totals[n], "min");
 const winless = ALL.filter(n => !wins[n]);
 const bridesmaid = winless.length ? extreme(winless, n => totals[n], "max") : null;
 const plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
 
+// question indexes (1-based, as in responses.tsv) that count toward the villain / golden child cards
+const SHADY = [3, 6, 17, 19, 21];  // cancelled, rat you out, keeps arguing, worst rep, instigating
+const NICE = [5, 15, 20, 22];      // cover up a body, hardest to peer pressure, diffusing, hubby material
+const votesOn = idx => {
+  const t = Object.fromEntries(ALL.map(n => [n, 0]));
+  idx.forEach(i => QUESTIONS[i - 1].people.forEach(p => { t[p.name] += p.votes; }));
+  return extreme(ALL, n => t[n], "max");
+};
+const villain = votesOn(SHADY), golden = votesOn(NICE);
+
 const CARDS = [
-  { label: "easiest call", names: winnersOf(easiest),
-    detail: `${easiest.question} · ${easiest.people[easiest.people.length - 1].votes} of ${easiest.total} votes` },
-  { label: "barely scraped by", names: winnersOf(split),
-    detail: `${split.question} · won w just ${split.people[split.people.length - 1].votes} of ${split.total}` },
   { label: "flew under the radar", names: fewest.names, detail: `only ${plural(fewest.value, "vote")} all night` },
   bridesmaid && { label: "always the bridesmaid", names: bridesmaid.names, detail: `${plural(bridesmaid.value, "vote")}, not a single win` },
+  { label: "easiest call", names: winnersOf(easiest),
+    detail: `${easiest.question} · ${easiest.people[easiest.people.length - 1].votes} of ${easiest.total} votes` },
+  { label: "golden child", names: golden.names, detail: `${plural(golden.value, "vote")} on the nice ones` },
+  { label: "biggest villain", names: villain.names, detail: `${plural(villain.value, "vote")} on the shady ones` },
   { label: "most talked about", names: mostVotes.names, detail: `${plural(mostVotes.value, "vote")} total` },
-  { label: "won the most questions", names: mostWins.names, detail: `${mostWins.value} of ${QUESTIONS.length}` },
 ].filter(Boolean);
 
 for (let k = 0; k <= CARDS.length; k++) STEPS.push({ kind: "recap", k });
