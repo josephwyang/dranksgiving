@@ -98,7 +98,7 @@
   .card .clabel { font-size: 15px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
   .card.filled .clabel { color: #fff; }
   /* label shifts grey → white quickly as the fill starts sweeping in (card is re-rendered, so use a keyframe, not a transition) */
-  .card.pop .clabel { animation: labelin .25s ease-out both; }
+  .card.pop .clabel { animation: labelin .6s ease-out both; }
   @keyframes labelin { from { color: var(--muted); } to { color: #fff; } }
   .card .cname { font-size: clamp(28px, 3.2vw, 46px); font-weight: 800; letter-spacing: -0.01em; line-height: 1.1; }
   .card .cqs { display: block; margin-top: 6px; font-size: .78em; opacity: .8; }
