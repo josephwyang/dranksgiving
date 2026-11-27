@@ -208,7 +208,7 @@ function drawLegend(q, k, prev, animate) {
     const win = k === n && p.votes === top;
     const tag = win ? `<span class="tag">winner</span>` : "";
     const winStyle = win ? `--c:${colorOf(p.name)};--fg:${LIGHT.has(p.name) ? "#161616" : "#fff"};` : "";
-    return `<li class="filled${latest ? " latest" : ""}${pop ? " pop" : ""}${win ? " win" : ""}" style="--delay:${win && pop ? 250 : delay}ms;${winStyle}">
+    return `<li class="filled${latest ? " latest" : ""}${pop ? " pop" : ""}${win ? " win" : ""}" style="--delay:${win && pop ? 650 : delay}ms;${winStyle}">
       <span class="dot" style="background:${colorOf(p.name)}"></span>
       <span class="name">${escapeHtml(p.name)}${tag}</span>
       <span class="votes">${p.votes}</span></li>`;
