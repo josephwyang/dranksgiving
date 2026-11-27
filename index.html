@@ -85,10 +85,15 @@
   }
   .card > * { position: relative; }
   /* one fill segment per person; with several people each sweeps in after the previous finishes */
-  .card > .segs { position: absolute; inset: -1px; }
-  .card .seg { position: absolute; top: 0; bottom: 0; left: var(--l); width: var(--w); background: var(--c); transform-origin: left center; }
+  .card > .segs { position: absolute; inset: -1px; overflow: hidden; }
+  .card .seg { position: absolute; top: 0; bottom: 0; left: var(--l); width: calc(var(--w) + 1px); background: var(--c); transform-origin: left center; }
   .card.filled { color: #fff; border-color: transparent; }
   .card.pop .seg { animation: fill .7s cubic-bezier(.65, 0, .35, 1) both; animation-delay: var(--sd); }
+  /* multi-color fills hand off at matching speed: first accelerates, middle ones run linear, last decelerates */
+  .card.pop .seg.s-first { animation-duration: .55s; animation-timing-function: cubic-bezier(.5, 0, .8, .6); }
+  .card.pop .seg.s-mid { animation-duration: .55s; animation-timing-function: linear; }
+  .card.pop .seg.s-last { animation-duration: .55s; animation-timing-function: cubic-bezier(.2, .4, .5, 1); }
+  .card .arrow { display: inline-block; width: 2.2em; height: .62em; margin: 0 .25em; vertical-align: .08em; }
   .card.pop .cname, .card.pop .cdetail { animation: fade .45s ease-out both; animation-delay: var(--td, .45s); }
   .card .clabel { font-size: 15px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
   .card.filled .clabel { color: #fff; }
@@ -230,23 +235,25 @@ const CARDS = [
     qs: NICE.map(([, n]) => n) },
   { label: "biggest villain", names: villain.names, detail: `${plural(villain.value, "vote")} on the shady ones`,
     qs: SHADY.map(([, n]) => n) },
-  ADMIRER_VOTER && { label: "secret admirer", names: [ADMIRER_VOTER, window.ADMIRER.name], sep: " → ",
+  ADMIRER_VOTER && { label: "secret admirer", names: [ADMIRER_VOTER, window.ADMIRER.name], sep: "arrow",
     shown: [ADMIRER_VOTER, SHORT[window.ADMIRER.name] || window.ADMIRER.name],
     detail: `put ${window.ADMIRER.name} for ${window.ADMIRER.count} of ${window.ADMIRER.of} questions` },
 ].filter(Boolean);
 
 for (let k = 0; k <= CARDS.length; k++) STEPS.push({ kind: "recap", k });
 
+const ARROW = `<svg class="arrow" viewBox="0 0 100 28" aria-label="to"><path d="M5 14H93M79 4l14 10-14 10" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+
 function drawCards(k, animate) {
   $("cards").innerHTML = CARDS.map((c, i) => {
     const filled = i < k, pop = filled && animate && i === k - 1;
     const n = c.names.length;
     const segs = filled ? `<span class="segs">${c.names.map((name, j) =>
-      `<span class="seg" style="--c:${colorOf(name)};--l:${j / n * 100}%;--w:${100 / n}%;--sd:${j * 0.7}s"></span>`).join("")}</span>` : "";
-    return `<div class="card${filled ? " filled" : ""}${pop ? " pop" : ""}" style="--td:${(n - 1) * 0.7 + 0.45}s">
+      `<span class="seg${n === 1 ? "" : j === 0 ? " s-first" : j === n - 1 ? " s-last" : " s-mid"}" style="--c:${colorOf(name)};--l:${j / n * 100}%;--w:${100 / n}%;--sd:${n === 1 ? 0 : j * 0.55}s"></span>`).join("")}</span>` : "";
+    return `<div class="card${filled ? " filled" : ""}${pop ? " pop" : ""}" style="--td:${n === 1 ? 0.45 : (n - 1) * 0.55 + 0.3}s">
       ${segs}
       <span class="clabel">${c.label}</span>
-      ${filled ? `<span class="cname">${(c.shown || c.names).map(escapeHtml).join(escapeHtml(c.sep || " & "))}</span>
+      ${filled ? `<span class="cname">${(c.shown || c.names).map(escapeHtml).join(c.sep === "arrow" ? ARROW : escapeHtml(c.sep || " & "))}</span>
       <span class="cdetail">${escapeHtml(c.detail)}${c.qs ? `<span class="cqs">${c.qs.map(escapeHtml).join(" · ")}</span>` : ""}</span>` : ""}
     </div>`;
   }).join("");
