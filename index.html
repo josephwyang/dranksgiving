@@ -79,7 +79,7 @@
     width: min(1500px, 100%); margin: 0 auto; align-self: center; gap: 22px;
   }
   .card {
-    position: relative; min-height: min(300px, 30vh); padding: 30px 32px;
+    position: relative; min-height: min(300px, 30vh); --pad: 32px; padding: 30px var(--pad);
     border: 1px solid var(--line); display: flex; flex-direction: column; gap: 8px;
     color: var(--ink);
   }
@@ -93,7 +93,9 @@
   .card.pop .seg.s-first { animation-duration: .55s; animation-timing-function: cubic-bezier(.5, 0, .8, .6); }
   .card.pop .seg.s-mid { animation-duration: .55s; animation-timing-function: linear; }
   .card.pop .seg.s-last { animation-duration: .55s; animation-timing-function: cubic-bezier(.2, .4, .5, 1); }
-  .card .arrow { display: inline-block; width: calc(2.2em - 18px); height: .62em; margin: 0 .25em; vertical-align: .08em; }
+  /* two-person card: each name sits in its own color half with the same left inset; arrow centered on the seam */
+  .card .cname.split { display: grid; grid-template-columns: calc(50% + var(--pad)) 1fr; position: relative; }
+  .card .cname.split .mid-arrow { position: absolute; left: calc(50% + var(--pad)); top: 50%; transform: translate(-50%, -50%); }
   .card.pop .cname, .card.pop .cdetail { animation: fade .45s ease-out both; animation-delay: var(--td, .45s); }
   .card .clabel { font-size: 15px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
   .card.filled .clabel { color: #fff; }
@@ -120,7 +122,7 @@
     .legend { width: 100%; }
     .legend li { height: 34px; }
     .cards { grid-template-columns: 1fr 1fr; gap: 10px; align-self: start; }
-    .card { min-height: 120px; padding: 14px; }
+    .card { min-height: 120px; --pad: 14px; padding: 14px var(--pad); }
   }
 </style>
 </head>
@@ -242,7 +244,13 @@ const CARDS = [
 
 for (let k = 0; k <= CARDS.length; k++) STEPS.push({ kind: "recap", k });
 
-const ARROW = `<svg class="arrow" viewBox="0 0 100 28" preserveAspectRatio="xMinYMid meet" aria-label="to"><path d="M5 14H93M79 4l14 10-14 10" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+
+function cardName(c) {
+  const shown = (c.shown || c.names).map(escapeHtml);
+  if (c.sep === "arrow" && shown.length === 2)
+    return `<span class="cname split"><span>${shown[0]}</span><span class="mid-arrow">→</span><span>${shown[1]}</span></span>`;
+  return `<span class="cname">${shown.join(escapeHtml(c.sep === "arrow" ? " → " : c.sep || " & "))}</span>`;
+}
 
 function drawCards(k, animate) {
   $("cards").innerHTML = CARDS.map((c, i) => {
@@ -253,7 +261,7 @@ function drawCards(k, animate) {
     return `<div class="card${filled ? " filled" : ""}${pop ? " pop" : ""}" style="--td:${n === 1 ? 0.45 : (n - 1) * 0.55 + 0.3}s">
       ${segs}
       <span class="clabel">${c.label}</span>
-      ${filled ? `<span class="cname">${(c.shown || c.names).map(escapeHtml).join(c.sep === "arrow" ? ARROW : escapeHtml(c.sep || " & "))}</span>
+      ${filled ? `${cardName(c)}
       <span class="cdetail">${escapeHtml(c.detail)}${c.qs ? `<span class="cqs">${c.qs.map(escapeHtml).join(" · ")}</span>` : ""}</span>` : ""}
     </div>`;
   }).join("");
