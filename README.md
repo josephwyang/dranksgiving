@@ -6,7 +6,7 @@ A click-through presentation of the group superlative votes. Each question gets 
 
 Open `index.html` in a browser, or enable GitHub Pages for this repo (Settings → Pages → deploy from `main`, root).
 
-The deck ends with a recap slide (flew under the radar, always the bridesmaid, easiest call, golden child, biggest villain, most talked about), computed from the same data. Which questions count as "shady" vs "nice" is set by `SHADY` / `NICE` in `index.html`.
+The deck ends with a recap slide (easiest call, always second choice, flew under the radar, golden child, biggest villain, most talked about), computed from the same data. Which questions count as "shady" vs "nice" is set by `SHADY` / `NICE` in `index.html`.
 
 **Jump to a slide:** add `#<number>` to the URL — `index.html#5` opens question 5, `#24` opens the recap, no hash is the title slide. The URL updates as you click through.
 

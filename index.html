@@ -73,7 +73,7 @@
   .legend li.win .dot { display: none; }
   .legend li.win .tag { color: #fff; }
   /* recap */
-  .recap-title { margin: 34px 0 0; text-align: center; color: #000; font-size: clamp(28px, 3.6vw, 52px); font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
+  .recap-title { margin: 34px 0 0; text-align: center; color: #000; font-size: clamp(36px, 5vw, 72px); font-weight: 800; letter-spacing: calc(-0.025em + 1px); text-transform: uppercase; }
   .cards {
     display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px;
     width: min(1500px, 100%); margin: 0 auto; align-self: center; gap: 22px;
@@ -92,6 +92,7 @@
   .card .clabel { font-size: 15px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
   .card.filled .clabel { color: #fff; }
   .card .cname { font-size: clamp(28px, 3.2vw, 46px); font-weight: 800; letter-spacing: -0.01em; line-height: 1.1; }
+  .card .cqs { display: block; margin-top: 6px; font-size: .78em; opacity: .8; }
   .card .cdetail { font-size: clamp(16px, 1.5vw, 21px); font-weight: 500; line-height: 1.35; margin-top: auto; }
   @keyframes fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
   .legend li.pop .name, .legend li.pop .votes, .legend li.pop .dot { animation: fade .45s ease-out both; animation-delay: var(--delay, 0ms); }
@@ -198,22 +199,25 @@ const bridesmaid = winless.length ? extreme(winless, n => totals[n], "max") : nu
 const plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
 
 // question indexes (1-based, as in responses.tsv) that count toward the villain / golden child cards
-const SHADY = [3, 6, 17, 19, 21];  // cancelled, rat you out, keeps arguing, worst rep, instigating
-const NICE = [5, 15, 20, 22];      // cover up a body, hardest to peer pressure, diffusing, hubby material
+// [question # (1-based, as in responses.tsv), short name shown on the recap card]
+const SHADY = [[3, "texts got leaked"], [6, "will rat you out"], [17, "keeps arguing"], [19, "worst rep"], [21, "instigating the situation"]];
+const NICE = [[5, "cover up a dead body"], [15, "hardest to peer pressure"], [20, "diffusing the situation"], [22, "hubby material"]];
 const votesOn = idx => {
   const t = Object.fromEntries(ALL.map(n => [n, 0]));
-  idx.forEach(i => QUESTIONS[i - 1].people.forEach(p => { t[p.name] += p.votes; }));
+  idx.forEach(([i]) => QUESTIONS[i - 1].people.forEach(p => { t[p.name] += p.votes; }));
   return extreme(ALL, n => t[n], "max");
 };
 const villain = votesOn(SHADY), golden = votesOn(NICE);
 
 const CARDS = [
-  { label: "flew under the radar", names: fewest.names, detail: `only ${plural(fewest.value, "vote")} all night` },
-  bridesmaid && { label: "always the bridesmaid", names: bridesmaid.names, detail: `${plural(bridesmaid.value, "vote")}, not a single win` },
   { label: "easiest call", names: winnersOf(easiest),
     detail: `${easiest.question} · ${easiest.people[easiest.people.length - 1].votes} of ${easiest.total} votes` },
-  { label: "golden child", names: golden.names, detail: `${plural(golden.value, "vote")} on the nice ones` },
-  { label: "biggest villain", names: villain.names, detail: `${plural(villain.value, "vote")} on the shady ones` },
+  bridesmaid && { label: "always second choice", names: bridesmaid.names, detail: `${plural(bridesmaid.value, "vote")}, not a single win` },
+  { label: "flew under the radar", names: fewest.names, detail: `only ${plural(fewest.value, "vote")} all night` },
+  { label: "golden child", names: golden.names, detail: `${plural(golden.value, "vote")} on the wholesome ones`,
+    qs: NICE.map(([, n]) => n) },
+  { label: "biggest villain", names: villain.names, detail: `${plural(villain.value, "vote")} on the shady ones`,
+    qs: SHADY.map(([, n]) => n) },
   { label: "most talked about", names: mostVotes.names, detail: `${plural(mostVotes.value, "vote")} total` },
 ].filter(Boolean);
 
@@ -228,7 +232,7 @@ function drawCards(k, animate) {
     return `<div class="card${filled ? " filled" : ""}${pop ? " pop" : ""}" style="--c:${bg}">
       <span class="clabel">${c.label}</span>
       ${filled ? `<span class="cname">${c.names.map(escapeHtml).join(" &amp; ")}</span>
-      <span class="cdetail">${escapeHtml(c.detail)}</span>` : ""}
+      <span class="cdetail">${escapeHtml(c.detail)}${c.qs ? `<span class="cqs">${c.qs.map(escapeHtml).join(" · ")}</span>` : ""}</span>` : ""}
     </div>`;
   }).join("");
 }
