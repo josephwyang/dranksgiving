@@ -65,7 +65,8 @@
   .legend li.pop .name, .legend li.pop .votes, .legend li.pop .dot { animation: fade .45s ease-out both; animation-delay: var(--delay, 0ms); }
   .legend li.latest { color: var(--ink); font-weight: 700; }
   .legend .dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
-  .legend li.winner { height: 72px; font-size: clamp(24px, 2.6vw, 34px); }
+  .legend li.winner { height: auto; min-height: 72px; padding: 10px 0; font-size: clamp(24px, 2.6vw, 34px); line-height: 1.1; }
+  .legend li.winner .name { white-space: normal; }
   .legend li.winner.filled { font-weight: 800; }
   .legend li.winner .dot { width: 16px; height: 16px; }
   .legend li.winner .tag { vertical-align: middle; }
