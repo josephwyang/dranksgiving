@@ -221,7 +221,7 @@ const villain = votesOn(SHADY), golden = votesOn(NICE);
 const CARDS = [
   { label: "most talked about", names: mostVotes.names, detail: `${plural(mostVotes.value, "vote")} total` },
   { label: "always second choice", names: runnerUp.names,
-    detail: `came in second ${runnerUp.value} times, ${runnerUp.names.every(n => !wins[n]) ? "never won once" : `won ${plural(wins[runnerUp.names[0]], "time")}`}` },
+    detail: `came in second ${runnerUp.value} times, more than anyone, ${runnerUp.names.every(n => !wins[n]) ? "never won once" : `won ${plural(wins[runnerUp.names[0]], "time")}`}` },
   { label: "flew under the radar", names: fewest.names, detail: `only ${plural(fewest.value, "vote")} all night` },
   { label: "golden child", names: golden.names, detail: `${plural(golden.value, "vote")} on the wholesome ones`,
     qs: NICE.map(([, n]) => n) },
