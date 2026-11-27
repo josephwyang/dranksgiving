@@ -38,7 +38,7 @@
   .swatches span { width: 14px; height: 14px; border-radius: 50%; }
 
   /* question slides: fixed header height + fixed-size stage so the pie never moves */
-  #qslide { display: grid; grid-template-rows: auto 1fr; }
+  #qslide, #recap { display: grid; grid-template-rows: auto 1fr; }
   .qhead { height: clamp(120px, 20vh, 200px); padding-top: 34px; display: flex; flex-direction: column; justify-content: flex-start; }
   .qnum { font-size: 17px; color: var(--muted); font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
   .question { font-size: clamp(26px, calc(3.5vw + 2px), 50px); font-weight: 800; line-height: 1.1; margin: 5px 0 0; letter-spacing: calc(-0.025em + 1px); max-width: 30ch; }
@@ -64,14 +64,34 @@
     position: relative; padding: 0 14px;
   }
   .legend li > * { position: relative; }
-  .legend li.win, .legend li.win.latest { color: var(--fg); border-bottom-color: transparent; }
+  .legend li.win, .legend li.win.latest { color: #fff; border-bottom-color: transparent; }
   .legend li.win::before {
     content: ""; position: absolute; inset: 0; background: var(--c);
     transform-origin: left center;
   }
   .legend li.win.pop::before { animation: fill .7s cubic-bezier(.65, 0, .35, 1) both; animation-delay: .25s; }
   .legend li.win .dot { display: none; }
-  .legend li.win .tag { color: var(--tag); }
+  .legend li.win .tag { color: #fff; }
+  /* recap */
+  .cards {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px;
+    width: min(1180px, 100%); margin: 0 auto; align-self: center;
+  }
+  .card {
+    position: relative; min-height: 180px; padding: 22px 24px;
+    border: 1px solid var(--line); display: flex; flex-direction: column; gap: 8px;
+    color: var(--ink);
+  }
+  .card > * { position: relative; }
+  .card::before { content: ""; position: absolute; inset: -1px; background: var(--c); transform: scaleX(0); transform-origin: left center; }
+  .card.filled { color: #fff; border-color: transparent; }
+  .card.filled::before { transform: scaleX(1); }
+  .card.pop::before { animation: fill .7s cubic-bezier(.65, 0, .35, 1) both; }
+  .card.pop .cname, .card.pop .cdetail { animation: fade .45s ease-out both; animation-delay: .45s; }
+  .card .clabel { font-size: 13px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+  .card.filled .clabel { color: #fff; }
+  .card .cname { font-size: clamp(22px, 2.4vw, 32px); font-weight: 800; letter-spacing: -0.01em; line-height: 1.1; }
+  .card .cdetail { font-size: clamp(14px, 1.2vw, 17px); font-weight: 500; line-height: 1.35; margin-top: auto; }
   @keyframes fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
   .legend li.pop .name, .legend li.pop .votes, .legend li.pop .dot { animation: fade .45s ease-out both; animation-delay: var(--delay, 0ms); }
   .legend li.latest { color: var(--ink); font-weight: 700; }
@@ -88,6 +108,8 @@
     .stage { grid-template-columns: 1fr; justify-items: center; align-content: start; gap: 24px; --pie: min(78vw, 40vh); --legend: 100%; }
     .legend { width: 100%; }
     .legend li { height: 34px; }
+    .cards { grid-template-columns: 1fr 1fr; gap: 10px; align-self: start; }
+    .card { min-height: 120px; padding: 14px; }
   }
 </style>
 </head>
@@ -110,8 +132,12 @@
   </div>
 </section>
 
-<section class="slide center hidden" id="end">
-  <h1>happy<br>dranksgiving</h1>
+<section class="slide hidden" id="recap">
+  <div class="qhead">
+    <span class="qnum">the recap</span>
+    <h2 class="question">how it all shook out</h2>
+  </div>
+  <div class="cards" id="cards"></div>
 </section>
 
 <script src="data.js"></script>
@@ -128,20 +154,6 @@ const COLORS = {
   "no way-ne":      "#c19a6b", // light brown
   "kevybearz":      "#1f5135", // evergreen
   "#billy":         "#1b2a5c", // navy blue
-};
-// text colors on a winner's filled row: [name/votes, "winner" tag]
-const WIN_TEXT = {
-  '"joeeey"':       ["#ffffff", "#3a3a3a"],
-  "iany$n":         ["#f3e8ff", "#c4c4c4"],
-  "gryffin":        ["#2a2200", "#5e5e5e"],
-  "mojoesu":        ["#ffffff", "#ececec"],
-  "jchrist":        ["#ffe4ea", "#b8b8b8"],
-  "merlin the wiz": ["#0b2a3d", "#3e3e3e"],
-  "hendrick's":     ["#2b1400", "#4a4a4a"],
-  "leon-a lewis":   ["#1e2a00", "#555555"],
-  "no way-ne":      ["#2a1a0a", "#4a4a4a"],
-  "kevybearz":      ["#e3f6ea", "#a8a8a8"],
-  "#billy":         ["#dce7ff", "#a3a3a3"],
 };
 const colorOf = n => COLORS[n] || "#999";
 
@@ -163,7 +175,58 @@ QUESTIONS.forEach((q, qi) => {
   STEPS.push({ kind: "q", qi, k: 0, prev: 0 });
   q.groups.forEach((k, gi) => STEPS.push({ kind: "q", qi, k, prev: gi ? q.groups[gi - 1] : 0 }));
 });
-STEPS.push({ kind: "end" });
+
+// ---- recap ----
+const share = q => q.people.length ? q.people[q.people.length - 1].votes / q.total : 0;
+const winnersOf = q => { const top = q.people[q.people.length - 1].votes; return q.people.filter(p => p.votes === top).map(p => p.name); };
+const ALL = Object.keys(COLORS);
+const totals = Object.fromEntries(ALL.map(n => [n, 0]));
+const wins = Object.fromEntries(ALL.map(n => [n, 0]));
+QUESTIONS.forEach(q => {
+  q.people.forEach(p => { totals[p.name] = (totals[p.name] || 0) + p.votes; });
+  winnersOf(q).forEach(n => { wins[n] = (wins[n] || 0) + 1; });
+});
+// everyone tied for the extreme value of f
+const extreme = (names, f, dir) => {
+  const best = Math[dir](...names.map(f));
+  return { names: names.filter(n => f(n) === best), value: best };
+};
+const pickQ = cmp => QUESTIONS.slice().sort(cmp)[0];
+const easiest = pickQ((a, b) => share(b) - share(a) || a.people.length - b.people.length);
+const split = pickQ((a, b) => share(a) - share(b) || b.people.length - a.people.length);
+const mostWins = extreme(ALL, n => wins[n], "max");
+const mostVotes = extreme(ALL, n => totals[n], "max");
+const fewest = extreme(ALL, n => totals[n], "min");
+const winless = ALL.filter(n => !wins[n]);
+const bridesmaid = winless.length ? extreme(winless, n => totals[n], "max") : null;
+const plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
+
+const CARDS = [
+  { label: "easiest call", names: winnersOf(easiest),
+    detail: `${easiest.question} · ${easiest.people[easiest.people.length - 1].votes} of ${easiest.total} votes` },
+  { label: "barely scraped by", names: winnersOf(split),
+    detail: `${split.question} · won w just ${split.people[split.people.length - 1].votes} of ${split.total}` },
+  { label: "flew under the radar", names: fewest.names, detail: `only ${plural(fewest.value, "vote")} all night` },
+  bridesmaid && { label: "always the bridesmaid", names: bridesmaid.names, detail: `${plural(bridesmaid.value, "vote")}, not a single win` },
+  { label: "most talked about", names: mostVotes.names, detail: `${plural(mostVotes.value, "vote")} total` },
+  { label: "won the most questions", names: mostWins.names, detail: `${mostWins.value} of ${QUESTIONS.length}` },
+].filter(Boolean);
+
+for (let k = 0; k <= CARDS.length; k++) STEPS.push({ kind: "recap", k });
+
+function drawCards(k, animate) {
+  $("cards").innerHTML = CARDS.map((c, i) => {
+    const filled = i < k, pop = filled && animate && i === k - 1;
+    const cols = c.names.map(colorOf);
+    const bg = cols.length === 1 ? cols[0]
+      : `linear-gradient(90deg, ${cols.map((col, j) => `${col} ${j / cols.length * 100}% ${(j + 1) / cols.length * 100}%`).join(", ")})`;
+    return `<div class="card${filled ? " filled" : ""}${pop ? " pop" : ""}" style="--c:${bg}">
+      <span class="clabel">${c.label}</span>
+      ${filled ? `<span class="cname">${c.names.map(escapeHtml).join(" &amp; ")}</span>
+      <span class="cdetail">${escapeHtml(c.detail)}</span>` : ""}
+    </div>`;
+  }).join("");
+}
 
 const $ = id => document.getElementById(id);
 const pie = $("pie"), legend = $("legend");
@@ -219,8 +282,7 @@ function drawLegend(q, k, prev, animate) {
     const pop = latest && animate;
     const win = k === n && p.votes === top;
     const tag = win ? `<span class="tag">winner</span>` : "";
-    const [fg, tagc] = WIN_TEXT[p.name] || ["#fff", "#ccc"];
-    const winStyle = win ? `--c:${colorOf(p.name)};--fg:${fg};--tag:${tagc};` : "";
+    const winStyle = win ? `--c:${colorOf(p.name)};` : "";
     return `<li class="filled${latest ? " latest" : ""}${pop ? " pop" : ""}${win ? " win" : ""}" style="--delay:${win && pop ? 650 : delay}ms;${winStyle}">
       <span class="dot" style="background:${colorOf(p.name)}"></span>
       <span class="name">${escapeHtml(p.name)}${tag}</span>
@@ -232,7 +294,8 @@ function render(animate) {
   if (anim) { cancelAnimationFrame(anim); anim = null; }
   const s = STEPS[step];
   $("title").classList.toggle("hidden", s.kind !== "title");
-  $("end").classList.toggle("hidden", s.kind !== "end");
+  $("recap").classList.toggle("hidden", s.kind !== "recap");
+  if (s.kind === "recap") drawCards(s.k, animate);
   $("qslide").classList.toggle("hidden", s.kind !== "q");
   $("progress").style.width = (step / (STEPS.length - 1)) * 100 + "%";
   if (s.kind !== "q") return;

@@ -6,6 +6,8 @@ A click-through presentation of the group superlative votes. Each question gets 
 
 Open `index.html` in a browser, or enable GitHub Pages for this repo (Settings → Pages → deploy from `main`, root).
 
+The deck ends with a recap slide (easiest call, barely scraped by, flew under the radar, always the bridesmaid, most talked about, won the most questions), computed from the same data.
+
 **Controls:** → / space / click to advance · ← / click the left edge to go back · Home / End to jump. People tied on votes are revealed together.
 
 ## Updating the data
