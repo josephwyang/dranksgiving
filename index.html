@@ -6,7 +6,7 @@
 <title>Dranksgiving Superlatives</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
   :root {
     --bg: #f7f5f1;
@@ -19,7 +19,7 @@
   body {
     background: var(--bg);
     color: var(--ink);
-    font-family: "Inter", system-ui, -apple-system, sans-serif;
+    font-family: "Archivo", system-ui, -apple-system, sans-serif;
     -webkit-font-smoothing: antialiased;
     overflow: hidden;
     user-select: none;
@@ -33,15 +33,15 @@
 
   /* title + end slides */
   .center { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
-  .center h1 { font-size: clamp(40px, 7vw, 104px); font-weight: 300; line-height: 1; margin: 0; letter-spacing: -0.04em; }
+  .center h1 { font-size: clamp(40px, 7vw, 104px); font-weight: 800; line-height: .95; margin: 0; letter-spacing: -0.035em; }
   .swatches { display: flex; gap: 10px; margin-top: 40px; flex-wrap: wrap; justify-content: center; }
   .swatches span { width: 14px; height: 14px; border-radius: 50%; }
 
   /* question slides: fixed header height + fixed-size stage so the pie never moves */
   #qslide { display: grid; grid-template-rows: auto 1fr; }
   .qhead { height: clamp(120px, 20vh, 200px); display: flex; flex-direction: column; justify-content: flex-end; }
-  .qnum { font-size: 12px; color: var(--muted); font-weight: 500; letter-spacing: .14em; text-transform: uppercase; }
-  .question { font-size: clamp(22px, 3.2vw, 44px); font-weight: 400; line-height: 1.15; margin: 12px 0 0; letter-spacing: -0.025em; max-width: 30ch; }
+  .qnum { font-size: 12px; color: var(--muted); font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
+  .question { font-size: clamp(22px, 3.2vw, 44px); font-weight: 700; line-height: 1.1; margin: 12px 0 0; letter-spacing: -0.025em; max-width: 30ch; }
   .stage {
     display: grid;
     grid-template-columns: var(--pie) var(--legend);
@@ -58,17 +58,17 @@
   .legend { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column-reverse; }
   .legend li {
     height: 44px; display: flex; align-items: center; gap: 14px;
-    font-size: clamp(15px, 1.6vw, 20px); font-weight: 400; color: var(--muted);
+    font-size: clamp(15px, 1.6vw, 20px); font-weight: 500; color: var(--muted);
     border-bottom: 1px solid var(--line);
     transition: color .3s;
   }
   .legend li.filled .name, .legend li.filled .votes, .legend li.filled .dot { animation: fade .5s ease-out; }
-  .legend li.latest { color: var(--ink); font-weight: 500; }
+  .legend li.latest { color: var(--ink); font-weight: 700; }
   .legend .dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
   .legend li.blank .dot { background: transparent; box-shadow: inset 0 0 0 1px var(--line); }
   .legend .name { flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .legend .votes { font-variant-numeric: tabular-nums; }
-  .legend .tag { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); font-weight: 500; margin-left: 10px; }
+  .legend .tag { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); font-weight: 700; margin-left: 10px; }
   @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
 
   .progress { position: fixed; top: 0; left: 0; height: 2px; background: var(--ink); transition: width .3s; }
