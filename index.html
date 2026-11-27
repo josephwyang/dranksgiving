@@ -179,7 +179,6 @@ QUESTIONS.forEach((q, qi) => {
 });
 
 // ---- recap ----
-const share = q => q.people.length ? q.people[q.people.length - 1].votes / q.total : 0;
 const winnersOf = q => { const top = q.people[q.people.length - 1].votes; return q.people.filter(p => p.votes === top).map(p => p.name); };
 const ALL = Object.keys(COLORS);
 const totals = Object.fromEntries(ALL.map(n => [n, 0]));
@@ -193,8 +192,9 @@ const extreme = (names, f, dir) => {
   const best = Math[dir](...names.map(f));
   return { names: names.filter(n => f(n) === best), value: best };
 };
-const pickQ = cmp => QUESTIONS.slice().sort(cmp)[0];
-const easiest = pickQ((a, b) => share(b) - share(a) || a.people.length - b.people.length);
+// who filled in the ballot behind window.ADMIRER (responses are anonymous, so this is set by hand; row 1 = first ballot)
+const BALLOT_VOTERS = { 3: "gryffin" };
+const ADMIRER_VOTER = window.ADMIRER && BALLOT_VOTERS[window.ADMIRER.ballot];
 const mostVotes = extreme(ALL, n => totals[n], "max");
 const fewest = extreme(ALL, n => totals[n], "min");
 // most finishes in the next spot below the winner(s)
@@ -219,8 +219,7 @@ const votesOn = idx => {
 const villain = votesOn(SHADY), golden = votesOn(NICE);
 
 const CARDS = [
-  { label: "easiest call", names: winnersOf(easiest),
-    detail: `${easiest.question} · ${easiest.people[easiest.people.length - 1].votes} of ${easiest.total} votes` },
+  { label: "most talked about", names: mostVotes.names, detail: `${plural(mostVotes.value, "vote")} total` },
   { label: "always second choice", names: runnerUp.names,
     detail: `came in second ${runnerUp.value} times, ${runnerUp.names.every(n => !wins[n]) ? "never won once" : `won ${plural(wins[runnerUp.names[0]], "time")}`}` },
   { label: "flew under the radar", names: fewest.names, detail: `only ${plural(fewest.value, "vote")} all night` },
@@ -228,7 +227,8 @@ const CARDS = [
     qs: NICE.map(([, n]) => n) },
   { label: "biggest villain", names: villain.names, detail: `${plural(villain.value, "vote")} on the shady ones`,
     qs: SHADY.map(([, n]) => n) },
-  { label: "most talked about", names: mostVotes.names, detail: `${plural(mostVotes.value, "vote")} total` },
+  ADMIRER_VOTER && { label: "secret admirer", names: [ADMIRER_VOTER, window.ADMIRER.name], sep: " → ",
+    detail: `put ${window.ADMIRER.name} for ${window.ADMIRER.count} of ${window.ADMIRER.of} questions` },
 ].filter(Boolean);
 
 for (let k = 0; k <= CARDS.length; k++) STEPS.push({ kind: "recap", k });
@@ -241,7 +241,7 @@ function drawCards(k, animate) {
       : `linear-gradient(90deg, ${cols.map((col, j) => `${col} ${j / cols.length * 100}% ${(j + 1) / cols.length * 100}%`).join(", ")})`;
     return `<div class="card${filled ? " filled" : ""}${pop ? " pop" : ""}" style="--c:${bg}">
       <span class="clabel">${c.label}</span>
-      ${filled ? `<span class="cname">${c.names.map(escapeHtml).join(" &amp; ")}</span>
+      ${filled ? `<span class="cname">${c.names.map(escapeHtml).join(escapeHtml(c.sep || " & "))}</span>
       <span class="cdetail">${escapeHtml(c.detail)}${c.qs ? `<span class="cqs">${c.qs.map(escapeHtml).join(" · ")}</span>` : ""}</span>` : ""}
     </div>`;
   }).join("");

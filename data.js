@@ -229,3 +229,4 @@ window.DATA = [
     }
   }
 ];
+window.ADMIRER = {"ballot": 3, "name": "kevybearz", "count": 9, "of": 23};
