@@ -197,8 +197,14 @@ const pickQ = cmp => QUESTIONS.slice().sort(cmp)[0];
 const easiest = pickQ((a, b) => share(b) - share(a) || a.people.length - b.people.length);
 const mostVotes = extreme(ALL, n => totals[n], "max");
 const fewest = extreme(ALL, n => totals[n], "min");
-const winless = ALL.filter(n => !wins[n]);
-const bridesmaid = winless.length ? extreme(winless, n => totals[n], "max") : null;
+// most finishes in the next spot below the winner(s)
+const seconds = Object.fromEntries(ALL.map(n => [n, 0]));
+QUESTIONS.forEach(q => {
+  const top = q.people[q.people.length - 1].votes;
+  const rest = q.people.filter(p => p.votes < top);
+  if (rest.length) { const v = rest[rest.length - 1].votes; rest.filter(p => p.votes === v).forEach(p => { seconds[p.name]++; }); }
+});
+const runnerUp = extreme(ALL, n => seconds[n], "max");
 const plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
 
 // question indexes (1-based, as in responses.tsv) that count toward the villain / golden child cards
@@ -215,7 +221,8 @@ const villain = votesOn(SHADY), golden = votesOn(NICE);
 const CARDS = [
   { label: "easiest call", names: winnersOf(easiest),
     detail: `${easiest.question} · ${easiest.people[easiest.people.length - 1].votes} of ${easiest.total} votes` },
-  bridesmaid && { label: "always second choice", names: bridesmaid.names, detail: `${plural(bridesmaid.value, "vote")}, not a single win` },
+  { label: "always second choice", names: runnerUp.names,
+    detail: `came in second ${runnerUp.value} times, ${runnerUp.names.every(n => !wins[n]) ? "never won once" : `won ${plural(wins[runnerUp.names[0]], "time")}`}` },
   { label: "flew under the radar", names: fewest.names, detail: `only ${plural(fewest.value, "vote")} all night` },
   { label: "golden child", names: golden.names, detail: `${plural(golden.value, "vote")} on the wholesome ones`,
     qs: NICE.map(([, n]) => n) },
