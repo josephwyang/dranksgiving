@@ -90,6 +90,12 @@
   .card.filled { color: #fff; border-color: transparent; }
   .card.pop .seg { animation: fill .7s cubic-bezier(.65, 0, .35, 1) both; animation-delay: var(--sd); }
   /* multi-color fills hand off at matching speed: first accelerates, middle ones run linear, last decelerates */
+  /* later colors start a bit early and fade in from transparent, so neighbouring colors blur into each other */
+  .card .seg.s-mid, .card .seg.s-last {
+    --blur: 48px;
+    left: calc(var(--l) - var(--blur)); width: calc(var(--w) + var(--blur));
+    background: linear-gradient(90deg, transparent 0, var(--c) calc(var(--blur) * 2));
+  }
   .card.pop .seg.s-first { animation-duration: .55s; animation-timing-function: cubic-bezier(.5, 0, .8, .6); }
   .card.pop .seg.s-mid { animation-duration: .55s; animation-timing-function: linear; }
   .card.pop .seg.s-last { animation-duration: .55s; animation-timing-function: cubic-bezier(.2, .4, .5, 1); }
