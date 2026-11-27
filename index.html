@@ -295,7 +295,26 @@ function drawLegend(q, k, prev, animate) {
   }).join("");
 }
 
+// ---- per-slide URLs: #1..#23 = questions, #24 = recap, no hash = title ----
+const slideOf = st => st.kind === "title" ? 0 : st.kind === "q" ? st.qi + 1 : QUESTIONS.length + 1;
+function stepFromHash() {
+  const n = parseInt(location.hash.slice(1), 10);
+  if (!Number.isFinite(n)) return 0;
+  const i = STEPS.findIndex(st => slideOf(st) === Math.max(0, n));
+  return i === -1 ? STEPS.length - 1 : i;
+}
+function syncHash() {
+  const n = slideOf(STEPS[step]);
+  const want = n ? `#${n}` : "";
+  if (location.hash !== want) history.replaceState(null, "", want || location.pathname + location.search);
+}
+window.addEventListener("hashchange", () => {
+  const target = stepFromHash();
+  if (slideOf(STEPS[target]) !== slideOf(STEPS[step])) { step = target; render(false); }
+});
+
 function render(animate) {
+  syncHash();
   if (anim) { cancelAnimationFrame(anim); anim = null; }
   const s = STEPS[step];
   $("title").classList.toggle("hidden", s.kind !== "title");
@@ -336,6 +355,7 @@ document.addEventListener("keydown", e => {
 });
 document.addEventListener("click", e => go(e.clientX < window.innerWidth * 0.2 ? -1 : 1));
 
+step = stepFromHash();
 render(false);
 </script>
 </body>
